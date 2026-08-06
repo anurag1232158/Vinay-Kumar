@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vinay Kumar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --canvas: #0f1a2f;
+      --surface: #1a2a44;
+      --surface-hi: #253a5e;
+      --ink: #f0f3f5;
+      --ink-soft: #a0b8d4;
+      --line: rgba(255,255,255,0.08);
+      --gold: #f5b342;
+      --gold-deep: #d4942e;
+      --gold-soft: rgba(245,179,66,0.12);
+      --blue: #3a7bd5;
+      --footer-bg: #09101f;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--canvas);
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--gold); color: var(--canvas); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    h1,h2,h3,.display { font-family: 'Space Grotesk', sans-serif; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+    /* header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15,26,47,0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav.wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .brandmark {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 15px;
+    }
+    .brandmark .mono-mark {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: var(--gold); color: var(--canvas);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px;
+    }
+    .navlinks { display: flex; gap: 28px; font-size: 14px; color: var(--ink-soft); }
+    .navlinks a {
+      text-decoration: none; position: relative; padding: 4px 0;
+      transition: color 0.2s ease;
+      color:#fff;
+    }
+    .navlinks a:hover, .navlinks a.active { color: var(--ink); }
+    .navlinks a.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
+      height: 2px; background: var(--gold);
+    }
+    .navcta {
+      font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 6px;
+      background: var(--gold); color: var(--canvas); text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .navcta:hover { background: var(--gold-deep); transform: translateY(-1px); }
+    .menu-btn { display: none; background: none; border: none; color: var(--ink); cursor: pointer; }
+    .mobile-panel { display: none; }
+
+    /* hero */
+    .hero { padding: 80px 0 48px; position: relative; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; top: -120px; right: -100px; width: 500px; height: 500px;
+      background: radial-gradient(circle at center, rgba(245,179,66,0.10), transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: ""; position: absolute; bottom: -120px; left: -80px; width: 400px; height: 400px;
+      background: radial-gradient(circle at center, rgba(58,123,213,0.18), transparent 70%);
+      pointer-events: none;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      color: var(--gold); background: var(--gold-soft);
+      border: 1px solid rgba(245,179,66,0.3); padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 24px;
+    }
+    .status-pill .pulse {
+      width: 7px; height: 7px; border-radius: 50%; background: #4ADE80;
+      box-shadow: 0 0 0 0 rgba(74,222,128,.5);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5); }
+      70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+      100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 68px); line-height: 1.05;
+      font-weight: 700; letter-spacing: -0.02em; max-width: 880px;
+    }
+    .hero h1 .accent { color: var(--gold); }
+    .hero .role {
+      font-family: 'JetBrains Mono', monospace; font-size: 14.5px;
+      color: var(--ink-soft); margin-top: 18px;
+    }
+    .hero p.lede {
+      max-width: 620px; margin-top: 18px; font-size: 16px;
+      color: var(--ink-soft);
+    }
+    .hero-actions {
+      display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap;
+    }
+    .btn-primary, .btn-ghost {
+      font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: 6px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary {
+      background: var(--gold); color: var(--canvas);
+      box-shadow: 0 0 0 0 rgba(245,179,66,0.4);
+    }
+    .btn-primary:hover {
+      background: var(--gold-deep); transform: translateY(-2px);
+      box-shadow: 0 10px 24px -8px rgba(245,179,66,0.5);
+    }
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--line); color: var(--ink);
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    .hero-meta {
+      margin-top: 48px; display: grid; grid-template-columns: repeat(4,1fr);
+      border-top: 1px solid var(--line); padding-top: 20px; gap: 12px;
+    }
+    .hero-meta .m-num { font-size: 24px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+    .hero-meta .m-label { font-size: 12px; color: var(--ink-soft); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+    .hero-grid {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px;
+      align-items: center;
+    }
+    .hero-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      padding: 12px;
+    }
+    .photo-frame {
+      position: relative; z-index: 2; width: 100%; max-width: 300px;
+      border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
+      box-shadow: 0 30px 50px -20px rgba(0,0,0,0.6);
+      background: var(--surface);
+    }
+    .photo-frame img {
+      width: 100%; height: 100%; aspect-ratio: 3/4; object-fit: cover;
+      display: block; filter: grayscale(0.1);
+    }
+    .blob-gold {
+      position: absolute; top: -12%; right: 0%; width: 60%; opacity: 0.8;
+      animation: float-slow 9s ease-in-out infinite;
+    }
+    .ring-outline {
+      position: absolute; bottom: -10%; left: -4%; width: 56%; opacity: 0.6;
+    }
+    .dot-cluster {
+      position: absolute; top: 4%; left: -6%; width: 70px; z-index: 3;
+    }
+    @keyframes float-slow {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-chip {
+      position: absolute; left: -4%; bottom: 4%; z-index: 3;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 14px; box-shadow: 0 18px 34px -16px rgba(0,0,0,0.5);
+    }
+    .float-chip svg { flex-shrink: 0; }
+    .fc-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .fc-sub { font-size: 10px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* sections */
+    section { padding: 72px 0; }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .eyebrow svg { flex-shrink: 0; }
+    .eyebrow::after {
+      content: ""; flex: 1; height: 1px; background: var(--line); margin-left: 4px;
+    }
+    .sec-title { font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; letter-spacing: -0.01em; max-width: 640px; }
+    .sec-sub { color: var(--ink-soft); margin-top: 12px; max-width: 560px; font-size: 15px; }
+    .sec-head { margin-bottom: 40px; }
+
+    /* tokens */
+    .token-groups {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+      background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .token-group {
+      background: var(--surface); padding: 28px 24px;
+      transition: background 0.25s ease;
+    }
+    .token-group:hover { background: var(--surface-hi); }
+    .token-group h3 {
+      font-size: 13px; font-family: 'JetBrains Mono', monospace; letter-spacing: .04em;
+      color: var(--ink-soft); text-transform: uppercase; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .token-group h3 .swatch {
+      width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0;
+    }
+    .token-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .token-list li {
+      font-size: 14px; padding-left: 16px; position: relative;
+    }
+    .token-list li::before {
+      content: ""; position: absolute; left: 0; top: 8px;
+      width: 6px; height: 6px; background: var(--gold); border-radius: 1px;
+    }
+
+    /* experience */
+    .version {
+      display: grid; grid-template-columns: 130px 1fr; gap: 28px;
+      padding: 32px 0; border-top: 1px solid var(--line);
+    }
+    .version:last-child { border-bottom: 1px solid var(--line); }
+    .version .vtag {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      color: var(--gold);
+    }
+    .version .vtag .big {
+      font-size: 20px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;
+      color: var(--ink); display: block; margin-bottom: 4px;
+    }
+    .version .vdate { color: var(--ink-soft); font-size: 12px; margin-top: 4px; display: block; }
+    .version h4 { font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+    .version .vcompany { color: var(--ink-soft); font-size: 14px; margin-bottom: 14px; }
+    .version ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .version ul li {
+      font-size: 14px; color: var(--ink-soft); padding-left: 18px; position: relative;
+    }
+    .version ul li::before {
+      content: "—"; position: absolute; left: 0; color: var(--gold);
+    }
+    .badge-current {
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      background: rgba(74,222,128,0.12); color: #4ADE80; padding: 2px 8px; border-radius: 4px; margin-left: 10px;
+    }
+
+    .achieve-strip {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+      background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+      margin-top: 48px;
+    }
+    .achieve-card {
+      background: var(--surface); padding: 28px 24px;
+      border-top: 3px solid var(--gold); transition: background 0.25s;
+    }
+    .achieve-card:nth-child(2) { border-top-color: var(--blue); }
+    .achieve-card:nth-child(3) { border-top-color: var(--ink-soft); }
+    .achieve-card:hover { background: var(--surface-hi); }
+    .achieve-card .a-icon { font-size: 12px; color: var(--gold); opacity: .8; margin-bottom: 12px; }
+    .achieve-card p { font-size: 14.5px; line-height: 1.5; }
+
+    /* project grid */
+    .lib-toolbar {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+    }
+    .lib-count { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+    .project-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 18px;
+    }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 20px 20px 22px; transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      display: flex; flex-direction: column; min-height: 160px;
+      cursor: pointer;
+    }
+    .p-card:hover {
+      transform: translateY(-4px); box-shadow: 0 16px 30px -16px rgba(0,0,0,0.5);
+      border-color: var(--gold); background: var(--surface-hi);
+    }
+    .p-card .p-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .p-swatch { width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0; }
+    .p-idx { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft); }
+    .p-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .p-card .p-apps { font-size: 13px; color: var(--ink-soft); flex-grow: 1; }
+    .p-tag {
+      margin-top: 14px; align-self: flex-start;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: var(--gold); background: var(--gold-soft); padding: 2px 10px; border-radius: 4px;
+    }
+
+    /* education */
+    .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .edu-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 24px 26px;
+    }
+    .edu-card .e-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--gold); text-transform: uppercase; letter-spacing: .05em;
+      margin-bottom: 10px;
+    }
+    .edu-card h4 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+    .edu-card p { font-size: 14px; color: var(--ink-soft); }
+
+    /* footer */
+    footer {
+      background: var(--footer-bg); padding: 72px 0 40px; margin-top: 20px;
+      border-top: 3px solid var(--gold);
+    }
+    footer .foot-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 36px; margin-bottom: 56px;
+    }
+    footer h2 {
+      font-size: clamp(28px, 4.2vw, 42px); font-weight: 700;
+      max-width: 500px; line-height: 1.08; letter-spacing: -0.01em;
+    }
+    footer .foot-links {
+      display: flex; flex-direction: column; gap: 14px; font-size: 14.5px;
+    }
+    footer .foot-links a {
+      text-decoration: none; color: var(--ink); opacity: .8;
+      transition: opacity 0.2s, color 0.2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    footer .foot-links a:hover { opacity: 1; color: var(--gold); }
+    .foot-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08); padding-top: 22px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 12px; color: rgba(240,243,245,0.4); font-family: 'JetBrains Mono', monospace;
+    }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface); max-width: 540px; width: 90%;
+      padding: 32px 28px; border-radius: 16px; border: 1px solid var(--line);
+      box-shadow: 0 40px 70px -20px rgba(0,0,0,0.7);
+      position: relative;
+    }
+    .modal-box .close-modal {
+      position: absolute; top: 12px; right: 16px;
+      background: none; border: none; color: var(--ink-soft); font-size: 24px;
+      cursor: pointer; transition: color 0.2s;
+    }
+    .modal-box .close-modal:hover { color: var(--gold); }
+    .modal-box h3 { font-size: 22px; margin-bottom: 10px; }
+    .modal-box .modal-sub { color: var(--gold); font-family: 'JetBrains Mono', monospace; font-size: 12px; margin-bottom: 14px; }
+    .modal-box p { color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+    .modal-box .modal-tag {
+      display: inline-block; margin-top: 18px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--gold); background: var(--gold-soft); padding: 4px 12px; border-radius: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .token-groups { grid-template-columns: 1fr; }
+      .achieve-strip { grid-template-columns: 1fr; }
+      .project-grid { grid-template-columns: repeat(2,1fr); }
+      .edu-grid { grid-template-columns: 1fr; }
+      .hero-meta { grid-template-columns: repeat(2,1fr); }
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-visual { order: -1; padding: 0 0 20px; }
+      .photo-frame { max-width: 240px; }
+    }
+    @media (max-width: 680px) {
+      .navlinks { display: none; }
+      .menu-btn { display: block; }
+      .project-grid { grid-template-columns: 1fr; }
+      .version { grid-template-columns: 1fr; gap: 8px; }
+      .wrap { padding: 0 18px; }
+      footer .foot-top { flex-direction: column; }
+      .photo-frame { max-width: 200px; }
+      .float-chip { padding: 8px 12px; left: 0; bottom: 0; }
+      .fc-title { font-size: 11px; }
+      .fc-sub { font-size: 9px; }
+      .dot-cluster { width: 44px; }
+      .mobile-panel.open {
+        display: flex; flex-direction: column; gap: 2px; padding: 12px 18px 16px;
+        border-top: 1px solid var(--line); background: var(--canvas);
+      }
+      .mobile-panel a { padding: 12px 0; text-decoration: none; color: var(--ink); font-size: 15px; border-bottom: 1px solid var(--line); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <div class="brandmark"><span class="mono-mark">VK</span>VINAY KUMAR</div>
+    <div class="navlinks" id="navlinks">
+      <a href="#tokens">Skills</a>
+      <a href="#history">Experience</a>
+      <a href="#library">Client Analytics</a>
+      <a href="#foundation">Education</a>
+    </div>
+    <a class="navcta" href="#contact">Get in touch</a>
+    <button class="menu-btn" id="menuBtn" aria-label="menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+  <div class="mobile-panel" id="mobilePanel">
+    <a href="#tokens">Skills</a>
+    <a href="#history">Experience</a>
+    <a href="#library">Client Analytics</a>
+    <a href="#foundation">Education</a>
+    <a href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="status-pill"><span class="pulse"></span>STATUS: ACTIVE · 4.7+ YEARS IN ENTERPRISE ANALYTICS</div>
+      <h1>Transforming operational data into high-stakes <span class="accent">business KPIs</span> &amp; revenue growth.</h1>
+      <div class="role mono">Vinay Kumar / Senior MIS Analyst → Data Analytics Professional</div>
+      <p class="lede">Senior MIS professional transitioning into strategic data analytics, with 4.7+ years managing reporting and automation for 8+ concurrent B2B/B2C loyalty programs. I translate complex raw data into executive-ready presentations, assess program health, and ask the right analytical questions to drive retention.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#library">View client deliverables →</a>
+        <a class="btn-ghost" href="#contact">Contact me</a>
+      </div>
+      <div class="hero-meta">
+        <div class="reveal"><div class="m-num">4.7+</div><div class="m-label">YEARS EXPERIENCE</div></div>
+        <div class="reveal"><div class="m-num">8+</div><div class="m-label">LOYALTY PROGRAMS</div></div>
+        <div class="reveal"><div class="m-num">80%</div><div class="m-label">WORKFLOW AUTOMATION</div></div>
+        <div class="reveal"><div class="m-num">5.2M</div><div class="m-label">RAW ROWS OPTIMIZED</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <svg class="blob-gold" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path fill="var(--gold)" d="M45.4,-58.5C58.5,-49.9,68.5,-35.6,72.8,-19.6C77.1,-3.6,75.7,14.1,68.6,29.1C61.6,44.1,48.9,56.4,34.1,63.8C19.2,71.3,2.2,73.9,-14.6,71.6C-31.4,69.3,-47.9,62,-58.6,49.4C-69.4,36.8,-74.3,18.4,-73.7,0.4C-73.2,-17.6,-67.2,-35.1,-55.9,-44.5C-44.6,-53.9,-27.9,-55.1,-11.9,-58.1C4.2,-61.1,20.3,-67.1,45.4,-58.5Z" transform="translate(100 100)"/>
+      </svg>
+      <svg class="ring-outline" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="92" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="6 8"/>
+      </svg>
+      <svg class="dot-cluster" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g fill="var(--ink-soft)" opacity="0.5">
+          <circle cx="6" cy="6" r="3"/><circle cx="24" cy="6" r="3"/><circle cx="42" cy="6" r="3"/>
+          <circle cx="6" cy="24" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="42" cy="24" r="3"/>
+          <circle cx="6" cy="42" r="3"/><circle cx="24" cy="42" r="3"/><circle cx="42" cy="42" r="3"/>
+        </g>
+      </svg>
+      <div class="photo-frame">
+        <!-- <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%231a2a44'/%3E%3Ccircle cx='200' cy='180' r='70' fill='%23f5b342' opacity='0.3'/%3E%3Cpath d='M120 280 Q200 320 280 280 L280 380 Q200 420 120 380 Z' fill='%23f5b342' opacity='0.25'/%3E%3Ctext x='140' y='260' font-family='Inter' font-size='22' fill='%23f0f3f5' font-weight='500'%3EVINAY%3C/text%3E%3Ctext x='150' y='290' font-family='Inter' font-size='16' fill='%23a0b8d4'%3EKUMAR%3C/text%3E%3C/svg%3E"
+             alt="Vinay Kumar" width="400" height="500"> -->
+             <img src="images.jpg" alt="Portrait of Vinay Kumar" width="1086" height="1448">
+      </div>
+      <div class="float-chip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><div class="fc-title">Open to analytics roles</div><div class="fc-sub mono">Data · BI · Strategy</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2 2 7l10 5 10-5-10-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Data Tokens</div>
+      <h2 class="sec-title">Core analytical &amp; strategic toolkit</h2>
+      <p class="sec-sub">Organized into technical execution, strategic business analytics, and executive communication.</p>
+    </div>
+    <div class="token-groups reveal">
+      <div class="token-group">
+        <h3><span class="swatch" style="background:var(--blue);"></span>Business Analytics &amp; Program Health</h3>
+        <ul class="token-list">
+          <li>Business KPI Tracking &amp; Overall Program Health</li>
+          <li>Retention, Churn &amp; Growth Strategy</li>
+          <li>Risk &amp; Revenue Management</li>
+          <li>Survey &amp; Calling Data Analysis</li>
+          <li>Campaign &amp; Behavior Analytics</li>
+          <li>Business Problem Structuring</li>
+        </ul>
+      </div>
+      <div class="token-group">
+        <h3><span class="swatch" style="background:var(--gold);"></span>Data Management &amp; Governance</h3>
+        <ul class="token-list">
+          <li>Data Discrepancy Auditing &amp; Resolution</li>
+          <li>Data Management, Validation &amp; Reconciliation</li>
+          <li>Pre-submission Quality Control &amp; Debugging</li>
+          <li>ETL Processes (Extract, Transform, Load)</li>
+        </ul>
+      </div>
+      <div class="token-group">
+        <h3><span class="swatch" style="background:var(--ink);"></span>Business Intelligence &amp; Tech Stack</h3>
+        <ul class="token-list">
+          <li>Microsoft Power BI (DAX, Incremental &amp; Scheduled Refresh)</li>
+          <li>Advanced Excel (Copilot AI, VLOOKUP/XLOOKUP, Pivot Tables)</li>
+          <li>Power Query, Power Pivot, VBA &amp; Macros</li>
+          <li>SQL Server Live Data Connections</li>
+          <li>Executive MS PowerPoint Presentations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="history">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Version History</div>
+      <h2 class="sec-title">Where the analysis shipped from</h2>
+      <p class="sec-sub">Delivering highly accurate MIS, Ad-hoc reports, and strategic business insights across enterprise multi‑brand portfolios.</p>
+    </div>
+
+    <div class="version reveal">
+      <div class="vtag"><span class="big">v2.0</span>Current<span class="vdate">Feb 2023 — Present</span></div>
+      <div>
+        <h4>Senior MIS Executive <span class="badge-current">ACTIVE</span></h4>
+        <div class="vcompany">NetCarrots Loyalty Services, Noida</div>
+        <ul>
+          <li>Delivered daily, weekly, monthly, and ad‑hoc KPI reports to Trident, Orient, HR Johnson, Ambuja Cements, Ozone, Hindware, Green Panel.</li>
+          <li>Analyzed campaign transaction data to identify excluded high‑value members, leading to extended benefits and targeted growth.</li>
+          <li>Identified 126+ incorrectly issued milestone vouchers due to reverse card transactions, preventing revenue leakage.</li>
+          <li>Automated 80% of weekly MIS workflows and 50% of a MOM report using Advanced Excel, Power Query.</li>
+          <li>Designed interactive Pan‑India Product &amp; Performance dashboard, optimizing 5.2M raw rows into 500K model.</li>
+          <li>Deployed Power BI reports with Incremental Refresh for member surveys; established SQL Server live data connections.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="version reveal">
+      <div class="vtag"><span class="big">v1.0</span>Archived<span class="vdate">Nov 2021 — Feb 2023</span></div>
+      <div>
+        <h4>Product Representative</h4>
+        <div class="vcompany">Viva Holidays Pvt. Ltd.</div>
+        <ul>
+          <li>Managed product lifecycle for 100+ international and domestic holiday packages across multiple booking systems.</li>
+          <li>Utilized Advanced Excel for competitive pricing analysis and rate benchmarking across industry suppliers.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="achieve-strip reveal">
+      <div class="achieve-card">
+        <div class="a-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <p>Delivered MIS &amp; analytics for 8+ concurrent enterprise loyalty programs.</p>
+      </div>
+      <div class="achieve-card">
+        <div class="a-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7l-9-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <p>Built automated Power BI &amp; Excel models that reduced manual effort by 80%.</p>
+      </div>
+      <div class="achieve-card">
+        <div class="a-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 5.2c1.4.5 2.4 1.9 2.4 3.4 0 1.6-1 2.9-2.4 3.4M19 20c0-2.7-1.8-5-4.3-5.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <p>Resolved data discrepancies and protected revenue through rigorous audit processes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="library">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>Component Library</div>
+      <h2 class="sec-title">Selected client deliverables &amp; analytics</h2>
+      <p class="sec-sub">Sample analytics, health monitors, and MIS models deployed for marquee brands.</p>
+    </div>
+    <div class="lib-toolbar reveal">
+      <span class="lib-count">4 analytics components · click for details</span>
+    </div>
+    <div class="project-grid reveal">
+      <div class="p-card" data-modal="modal1">
+        <div class="p-top"><div class="p-swatch" style="background:var(--blue);"></div><div class="p-idx">01</div></div>
+        <h4>Pan‑India Product Performance Dashboard</h4>
+        <div class="p-apps">Power BI &amp; Excel model · 5.2M → 500K rows</div>
+        <span class="p-tag">High‑Volume Data Modeling</span>
+      </div>
+      <div class="p-card" data-modal="modal2">
+        <div class="p-top"><div class="p-swatch" style="background:var(--gold);"></div><div class="p-idx">02</div></div>
+        <h4>Member Survey &amp; Calling Data Analysis</h4>
+        <div class="p-apps">Power BI with Incremental Refresh</div>
+        <span class="p-tag">Retention &amp; Churn Analysis</span>
+      </div>
+      <div class="p-card" data-modal="modal3">
+        <div class="p-top"><div class="p-swatch" style="background:var(--ink);"></div><div class="p-idx">03</div></div>
+        <h4>Advanced ETL &amp; Workflow Automation</h4>
+        <div class="p-apps">Power Query · 80% manual effort reduction</div>
+        <span class="p-tag">Process Optimization</span>
+      </div>
+      <div class="p-card" data-modal="modal4">
+        <div class="p-top"><div class="p-swatch" style="background:var(--blue);"></div><div class="p-idx">04</div></div>
+        <h4>Revenue Leakage &amp; Discrepancy Audit</h4>
+        <div class="p-apps">Pre‑submission reconciliation · 126+ anomalies</div>
+        <span class="p-tag">Risk Management</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- modals -->
+<div class="modal-overlay" id="modal1">
+  <div class="modal-box">
+    <button class="close-modal" data-close="modal1">✕</button>
+    <h3>Pan‑India Product Performance Dashboard</h3>
+    <div class="modal-sub">Power BI &amp; Excel · High‑Volume Data Modeling</div>
+    <p>Interactive dashboard transforming 5.2M raw data rows into a streamlined 500K analytical framework. Enabled real-time performance tracking across Ambuja Cements, HR Johnson, and Green Panel.</p>
+    <span class="modal-tag">Program Health · KPI Monitoring</span>
+  </div>
+</div>
+<div class="modal-overlay" id="modal2">
+  <div class="modal-box">
+    <button class="close-modal" data-close="modal2">✕</button>
+    <h3>Member Survey &amp; Calling Data Analysis</h3>
+    <div class="modal-sub">Power BI with Incremental &amp; Scheduled Refresh</div>
+    <p>Real‑time tracking of consumer electronics loyalty program surveys. Analyzed retention, churn, and qualitative feedback for Orient and Hindware, enabling data‑driven strategy adjustments.</p>
+    <span class="modal-tag">Retention · Survey Mining</span>
+  </div>
+</div>
+<div class="modal-overlay" id="modal3">
+  <div class="modal-box">
+    <button class="close-modal" data-close="modal3">✕</button>
+    <h3>Advanced ETL &amp; Workflow Automation Pipeline</h3>
+    <div class="modal-sub">Power Query · Logic‑embedded Automation</div>
+    <p>Eliminated 80% of manual reporting efforts for weekly MIS deliverables. Deployed for Trident and Ozone, ensuring high‑accuracy reporting and faster turnaround.</p>
+    <span class="modal-tag">Process Optimization · ETL</span>
+  </div>
+</div>
+<div class="modal-overlay" id="modal4">
+  <div class="modal-box">
+    <button class="close-modal" data-close="modal4">✕</button>
+    <h3>Revenue Leakage &amp; Discrepancy Audit System</h3>
+    <div class="modal-sub">Pre‑submission Reconciliation · Risk Management</div>
+    <p>Rigorous audit process that identified duplicate records, transaction mismatches, and captured 126+ anomalous vouchers. Prevented revenue leakage and strengthened data governance.</p>
+    <span class="modal-tag">Discrepancy Resolution · Audit</span>
+  </div>
+</div>
+
+<section id="foundation">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3 2 8l10 5 10-5-10-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Foundation</div>
+      <h2 class="sec-title">Education &amp; professional development</h2>
+    </div>
+    <div class="edu-grid reveal">
+      <div class="edu-card">
+        <div class="e-label">Education</div>
+        <h4>Master of Arts (Economics)</h4>
+        <p>IGNOU · 2026 – Present (Expected 2028)</p>
+        <h4 style="margin-top: 12px;">Bachelor of Arts</h4>
+        <p>Kumaun University, Nainital · 2020</p>
+      </div>
+      <div class="edu-card">
+        <div class="e-label">Certifications &amp; Upskilling</div>
+        <h4>Power BI for Business Intelligence</h4>
+        <p>Udemy</p>
+        <h4 style="margin-top: 12px;">Advanced Excel, Power Query &amp; MIS Dashboard</h4>
+        <p>Learn More Pro</p>
+        <h4 style="margin-top: 12px;">SQL &amp; Advanced DAX Data Modeling</h4>
+        <p>Udemy (In Progress)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="eyebrow" style="color:var(--gold);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.4A8.5 8.5 0 0 1 4 15.6L3 21l5.6-1a8.38 8.38 0 0 1 3.9-1c4.7 0 8.5-3.7 8.5-8.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Get in touch</div>
+        <h2>Need a data analyst who asks the right questions, resolves discrepancies, and presents growth strategy? Let's talk.</h2>
+      </div>
+      <div class="foot-links">
+        <a href="mailto:vk831823@gmail.com"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5" width="19" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m3.5 6.5 8.5 7 8.5-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>vk831823@gmail.com</a>
+        <a href="tel:+918979761210"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 5c0-1 1-2 2-2h2.2c.5 0 .9.3 1 .8l1 3.6c.1.4 0 .9-.3 1.2L8 10.5c1 2.5 3 4.5 5.5 5.5l1.9-1.9c.3-.3.8-.4 1.2-.3l3.6 1c.5.1.8.5.8 1V19c0 1-1 2-2 2C10.5 21 3 13.5 3 5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>+91 8979761210</a>
+        <a href="https://linkedin.com/in/vinay-kumar-58638b257" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M7 10h2.5V17H7V10Zm1.2-3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM14.5 10c1.3 0 2.5.7 2.5 2.5V17H14v-4.2c0-.8-.4-1.3-1.2-1.3s-1.3.5-1.3 1.3V17H9V10h2.5v1.2c.4-.5 1.1-.9 2-.9Z" fill="currentColor"/></svg>linkedin.com/in/vinay-kumar-58638b257</a>
+        <span style="color:var(--ink-soft);">📍 Noida, Uttar Pradesh</span>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Vinay Kumar. All rights reserved.</span>
+      <span>Built as an analytics portfolio, not just a résumé.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu
+  const menuBtn = document.getElementById('menuBtn');
+  const mobilePanel = document.getElementById('mobilePanel');
+  menuBtn.addEventListener('click', () => mobilePanel.classList.toggle('open'));
+  mobilePanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobilePanel.classList.remove('open')));
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // nav active
+  const sections = ['tokens','history','library','foundation'].map(id => document.getElementById(id));
+  const navA = document.querySelectorAll('#navlinks a');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navA.forEach(a => a.classList.remove('active'));
+        const match = document.querySelector('#navlinks a[href="#' + entry.target.id + '"]');
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4, rootMargin: '-64px 0px -50% 0px' });
+  sections.forEach(s => s && spy.observe(s));
+
+  // modal logic
+  const cards = document.querySelectorAll('.p-card');
+  const overlays = document.querySelectorAll('.modal-overlay');
+  const closeBtns = document.querySelectorAll('.close-modal');
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const target = card.dataset.modal;
+      const modal = document.getElementById(target);
+      if (modal) modal.classList.add('open');
+    });
+  });
+
+  closeBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const parent = btn.closest('.modal-overlay');
+      if (parent) parent.classList.remove('open');
+    });
+  });
+
+  overlays.forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
